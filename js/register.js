@@ -1,0 +1,4 @@
+import {supabase,showMessage} from "./config.js";
+const form=document.querySelector("#registerForm"),msg=document.querySelector("#message");
+form.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(form);const {data,error}=await supabase.auth.signUp({email:f.get("email"),password:f.get("password"),options:{data:{full_name:f.get("full_name")}}});if(error)return showMessage(msg,error.message,true);if(data.user){await supabase.from("profiles").update({full_name:f.get("full_name"),phone:f.get("phone")||null}).eq("id",data.user.id);}showMessage(msg,"Account waa la sameeyay. Haddii email confirmation shidan yahay, email-kaaga xaqiiji.");});
+document.querySelector("#googleBtn").addEventListener("click",async()=>{const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/home.html"}});if(error)showMessage(msg,error.message,true);});

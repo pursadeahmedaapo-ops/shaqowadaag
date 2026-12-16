@@ -1,0 +1,2 @@
+import {supabase,showMessage} from "./config.js";
+document.querySelector("#resetForm").addEventListener("submit",async e=>{e.preventDefault();const email=new FormData(e.currentTarget).get("email");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/login.html"});showMessage(document.querySelector("#message"),error?.message||"Haddii email-ku sax yahay, reset link ayaa loo diray.");});

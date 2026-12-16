@@ -1,0 +1,6 @@
+import {supabase,currentUser,isAdmin} from "./config.js";
+const list=document.querySelector("#jobList"),user=await currentUser();
+if(user){document.querySelector("#authLink").textContent="Profile";document.querySelector("#authLink").href="profile.html";if(await isAdmin(user.id)){const a=document.createElement("a");a.href="admin/dashboard.html";a.textContent="Admin";document.querySelector("nav").append(a);}}
+const {data,error}=await supabase.from("job_posts").select("id,title,profession,district,description,salary,created_at").eq("status","approved").order("created_at",{ascending:false});
+if(error){list.innerHTML='<p class="muted">Shaqooyinka lama soo rari karin. Hubi database-ka iyo config.js.</p>';}else if(!data?.length){list.innerHTML='<p class="muted">Weli shaqo la daabacay ma jirto.</p>';}else{list.innerHTML=data.map(j=>`<article class="job-card"><span class="tag">${escapeHTML(j.district)}</span><h3>${escapeHTML(j.title)}</h3><p class="muted">${escapeHTML(j.profession)} · ${escapeHTML(j.salary||"Mushahar laguma sheegin")}</p><p>${escapeHTML(j.description)}</p><a href="login.html">Gal si aad u codsato</a></article>`).join("");}
+function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
